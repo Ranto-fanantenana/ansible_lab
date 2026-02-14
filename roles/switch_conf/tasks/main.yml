@@ -1,0 +1,48 @@
+---
+  - name: Configuration du VLAN 10 et 20 sur les switchs
+    ios_vlans:
+      config:
+      - name: Vlan_10
+        vlan_id: 10
+        state: active
+        shutdown: disabled
+        
+      - name: Vlan_20
+        vlan_id: 20
+        state: active
+        shutdown: enabled
+
+      - name: Vlan_30
+        vlan_id: 30
+        state: active
+        shutdown: disabled
+      state: merged
+
+  - name: forcer l'encapsulation de ethernet0/2
+    ios_config:
+      lines:
+      - switchport trunk encapsulation dot1q
+      parents: interface Ethernet0/2
+
+  - name: forcer l'encapsulation de ethernet0/3
+    ios_config:
+      lines:
+      - switchport trunk encapsulation dot1q
+      parents: interface Ethernet0/3
+
+  - name: Passer les interfaces en trunk
+    ios_l2_interfaces:
+      config:
+        - name: Ethernet0/2
+          mode: trunk
+          trunk:
+            allowed_vlans: 10,30,40
+            encapsulation: dot1q
+
+        - name: Ethernet0/3
+          mode: trunk
+          trunk:
+            allowed_vlans: 10,30,40
+            encapsulation: dot1q
+      state: merged  
+

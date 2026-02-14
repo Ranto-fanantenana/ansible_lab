@@ -1,0 +1,16 @@
+---
+  - name: Recup infos
+    hosts: S1
+    gather_facts: false
+  
+ 
+    pre_tasks:
+     - debug:
+          msg: debut de la coniguration
+
+    roles:
+     - ios_command
+   
+    post_tasks:
+      - debug:
+         msg: fin de la conifguration

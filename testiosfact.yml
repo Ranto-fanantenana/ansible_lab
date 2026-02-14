@@ -1,0 +1,16 @@
+---
+  - name: Recup infos
+    hosts: switchs
+    gather_facts: false
+  
+ 
+    pre_tasks:
+     - debug:
+          msg: debut de la coniguration
+
+    roles:
+     - testiosfacts
+   
+    post_tasks:
+      - debug:
+         msg: fin de la conifguration

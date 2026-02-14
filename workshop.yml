@@ -1,0 +1,10 @@
+---
+   - name: workshop vars
+     hosts: all
+     gather_facts: no
+
+     tasks:
+      - name: disp hosts infos
+        debug:
+           msg: " le nom de la machine est {{ machine_name }} l'os est {{ os }} et l'IP est {{ ipaddress }}"
+

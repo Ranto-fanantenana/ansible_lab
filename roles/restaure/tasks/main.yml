@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+  - name: copy de running conf
+    command: scp -O /etc/ansible/gns3/roles/backup/backup/S1_config.2026-02-04@17:14:46 cisco@S1:SS11.config
+  
+  - name: appliquer la conf telecharge
+    ios_command:
+      commands:
+         - configure replace unix:SS11.config force
+    vars:
+      ansible_command_timeout: 180

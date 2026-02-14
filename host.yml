@@ -1,0 +1,18 @@
+all:
+   vars:
+    ansible_connection: network_cli
+    ansible_network_os: ios
+    ansible_ssh_user: cisco
+    ansible_ssh_pass: cisco
+    ansible_ssh_extra_args: '-o StrictHostKeyChecking=no'
+     
+switchs:
+  hosts:
+    S1:
+      ansible_host: 192.168.1.12
+    S2:
+      ansible_host: 192.168.1.22
+    S4:
+      ansible_host: 192.168.1.44
+  vars:
+    env: test

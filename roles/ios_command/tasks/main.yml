@@ -1,0 +1,27 @@
+---
+  - name: prendre les infos sur l'équipement
+    cisco.ios.ios_facts:
+        gather_subset:
+          - '!all'
+        gather_network_resources:
+          - interfaces
+    register: show_output_interface
+    tags: show_interface
+  
+  - name: COLLECT OUTPUT OF SHOW commands
+    ios_command:
+        commands:
+          - show spanning-tree
+    register: show_output
+    tags: show_mac
+  
+  - name: DISPLAY COMMANDE OUTPUT
+    debug:
+      var: show_output
+    tags: show_mac
+  
+  - name: DISPLAY interfaces
+    debug:
+       var: show_output_interface
+    tags: show_interface
+    

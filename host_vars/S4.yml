@@ -1,0 +1,5 @@
+machine_name: S4
+ipaddress: 192.168.1.44
+vlan10IP: 192.168.10.44
+vlan20IP: 192.168.20.44
+vlan30IP: 192.168.30.44

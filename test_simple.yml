@@ -1,0 +1,12 @@
+---
+- hosts: switchs
+  gather_facts: no
+  tasks:
+    - name: Verifier la connexion
+      ios_command:
+        commands: show ip interface brief
+      register: xxx
+
+    - name: outputcheck
+      debug:
+        var: xxx

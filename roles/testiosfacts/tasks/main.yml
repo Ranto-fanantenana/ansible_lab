@@ -1,0 +1,16 @@
+#SPDX-License-Identifier: MIT-0
+# tasks file for testiosfacts
+---
+  - name: prendre les infos sur l'équipement
+    cisco.ios.ios_facts:
+        gather_subset:
+          - '!all'
+          - 'min'
+#        gather_network_resources:
+#          - interfaces
+#    register: all_ 
+
+  - name: afficher les resultats
+    debug:
+        msg: "la version de l'IOS est: {{ ansible_net_version }}"
+

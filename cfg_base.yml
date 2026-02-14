@@ -1,0 +1,16 @@
+---
+ - name: configurations des neuds reseau
+   hosts: S1
+#   remote-user: cisco
+   gather_facts: false 
+ 
+   pre_tasks:
+     - debug:
+         msg: debut de la coniguration
+
+   roles:
+    - conf_base
+   
+   post_tasks:
+     - debug:
+         msg: fin de la conifguration

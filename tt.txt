@@ -1,0 +1,20 @@
+TASK [ios_command : COLLECT OUTPUT OF SHOW commands] ***************************
+TASK [ios_command : DISPLAY COMMANDE OUTPUT] ***********************************
+            "VLAN0001\n  Spanning tree enabled protocol ieee\n  Root ID    Priority    32769\n             Address     aabb.cc00.0100\n             This bridge is the root\n             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec\n\n  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)\n             Address     aabb.cc00.0100\n             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec\n             Aging Time  300 sec\n\nInterface           Role Sts Cost      Prio.Nbr Type\n------------------- ---- --- --------- -------- --------------------------------\nEt0/0               Desg FWD 100       128.1    Shr \nEt0/1               Desg FWD 100       128.2    Shr \nEt0/2               Desg FWD 100       128.3    Shr \nEt0/3               Desg FWD 100       128.4    Shr \nEt1/0               Desg FWD 100       128.5    Shr \nEt1/1               Desg FWD 100       128.6    Shr \nEt1/2               Desg FWD 100       128.7    Shr \nEt1/3               Desg FWD 100       128.8    Shr"
+                "Et0/0               Desg FWD 100       128.1    Shr ",
+                "Et0/1               Desg FWD 100       128.2    Shr ",
+                "Et0/2               Desg FWD 100       128.3    Shr ",
+                "Et0/3               Desg FWD 100       128.4    Shr ",
+                "Et1/0               Desg FWD 100       128.5    Shr ",
+                "Et1/1               Desg FWD 100       128.6    Shr ",
+                "Et1/2               Desg FWD 100       128.7    Shr ",
+                "Et1/3               Desg FWD 100       128.8    Shr"
+                        "name": "Ethernet0/0"
+                        "name": "Ethernet0/1"
+                        "name": "Ethernet0/2"
+                        "name": "Ethernet0/3"
+                        "name": "Ethernet1/0"
+                        "name": "Ethernet1/1"
+                        "name": "Ethernet1/2"
+                        "name": "Ethernet1/3"
+PLAY RECAP *********************************************************************
