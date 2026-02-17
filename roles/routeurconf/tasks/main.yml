@@ -1,0 +1,32 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for backup
+
+- name: Configure loppback interfaces
+  ios_config:
+     lines:
+      - ip address {{ vars[item | replace(' ', '')] }} 255.255.255.0
+      - ip ospf network point-to-point
+      - no shutdown
+     parents: interface {{ item }}
+  with_items: "{{ loopbaks }}"  
+
+- name: Configure serial3/0 interfaces
+  ios_config:
+     lines:
+      - ip address {{ serial3_0 }} 255.255.255.0
+      - no shutdown
+     parents: interface Serial3/0 
+
+- name: Configure OSPF process
+  ios_config:
+     lines:
+      - router-id {{ ospfid }}
+      - network 12.12.12.0 0.0.0.255 area 0
+      - network 10.0.0.0 0.0.255.255 area 0
+      - network 10.1.0.0 0.0.255.255 area 0
+     parents: router ospf 1
+
+- name: Save running to startup when modified
+  ios_config:
+     save_when: modified

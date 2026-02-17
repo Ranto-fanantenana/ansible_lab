@@ -1,10 +1,10 @@
 ---
-- hosts: switchs
+- hosts: routeur
   gather_facts: no
   tasks:
     - name: Verifier la connexion
       ios_command:
-        commands: show ip interface brief
+        commands: show ip route
       register: xxx
 
     - name: outputcheck

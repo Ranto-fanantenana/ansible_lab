@@ -1,0 +1,5 @@
+os: cisco_ios
+loopbaks:
+   - loopback 10
+   - loopback 20
+

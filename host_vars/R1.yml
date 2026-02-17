@@ -1,0 +1,4 @@
+loopback10: 10.0.1.1
+loopback20: 10.0.2.1
+serial3_0: 12.12.12.1
+ospfid: 1.1.1.1
