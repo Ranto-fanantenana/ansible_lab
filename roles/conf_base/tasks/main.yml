@@ -3,9 +3,9 @@
 
 ---
 
-#  - name: Configuration du nom des hotes
-#    ios_config:
-#      lines: hostname {{ inventory_hostname }}
+  - name: Configuration du nom des hotes
+    ios_config:
+      lines: hostname {{ inventory_hostname }}
 
 #  - name: configure DNS lookup sources
 #    ios_system:
@@ -26,15 +26,22 @@
         SVP
       state: present
 
-  - name: Configurer les utilisateurs
+  - name: rajouts des utilisateurs
     ios_config:
       lines: 
       - username admin password admin
+      - username toto privilege 15 password toto 
+      
+  - name: effacement de l-utilisateur toto pour S1
+    ios_config:
+      lines: 
+      - no username toto privilege 15 password toto 
+    when: inventory_hostname == "S1"
 
-#  - name: mot de passe enbale
-#    ios_config:
-#      lines: 
-#      - enable secret cisco
+  - name: mot de passe enbale
+    ios_config:
+      lines: 
+      - enable secret cisco
 
   
   - name: crypter les passwords
@@ -67,12 +74,16 @@
       match: strict
       replace: block
   
-  - name: reapplication de VTY-ACL sur les ligne 0 4
+#  - name: reapplication de VTY-ACL sur les ligne 0 4
+#    ios_config:
+#     lines:
+#      - access-class VTY-ACL in
+#      parents: line vty 0 4
+  - name: suavegarde direct pour S2
     ios_config:
-      lines:
-      - access-class VTY-ACL in
-      parents: line vty 0 4
-
+      lines: do write
+    when: inventory_hostname == "S2"
+    
   - name: Sauvegarde de la configuration
     ios_config:
       save_when: always

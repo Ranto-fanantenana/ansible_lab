@@ -1,7 +1,19 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # tasks file for backup
-
+- name: Récupération des facts
+  cisco.ios.ios_facts:
+    gather_subset: all
+    
+- name: récuperation de la date courante
+  local_action: command date +%Y-%b-%d
+  register: date
+    
+- name: récuperation de la heure courante
+  local_action: command date +%H:%M
+  register: heure
+  
+  
 - name: Configurable backup path
   cisco.ios.ios_config:
     backup: true
@@ -15,7 +27,7 @@
 - name: setting backup conf_output
   copy: 
     src: "{{ conf_output.backup_path }}"
-    dest: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
+    dest: "/etc/ansible/gns3/backup/{{ inventory_hostname }}_{{ date.stdout }}_{{ heure.stdout }}.conf"
 
 - name: remove no line command
   lineinfile:
@@ -28,4 +40,14 @@
     path: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
     regexp: 'Current configuration*'
     state: absent
+    
+- name: remove no last config line
+  lineinfile:
+    path: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
+    regexp: '! Last configuration*'
+    state: absent
+    
+- name: sauvegarde reussie
+  debug:
+    msg: "backup faite le {{ date.stdout }} à {{ heure.stdout }}"
 

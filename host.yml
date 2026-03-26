@@ -4,7 +4,7 @@ all:
     ansible_network_os: ios
     ansible_ssh_extra_args: '-o StrictHostKeyChecking=no'
      
-switchs:
+switch:
   hosts:
     S1:
       ansible_host: 192.168.1.12

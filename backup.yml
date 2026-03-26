@@ -1,6 +1,6 @@
 ---
  - name: configurations des neuds reseau
-   hosts: switchs
+   hosts: switch
 #   remote-user: cisco
    gather_facts: false 
  
