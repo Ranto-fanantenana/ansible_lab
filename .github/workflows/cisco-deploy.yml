@@ -36,8 +36,6 @@ jobs:
       - self-hosted
       - linux
       - cisco-lab
-    environment:
-      name: cisco-lab
     timeout-minutes: 30
 
     steps:
