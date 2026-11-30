@@ -1,5 +1,13 @@
-loopback10: 10.1.1.1
-loopback20: 10.1.2.1
-serial3_0: 12.12.12.2
-ospfid: 2.2.2.2
-
+---
+routeurconf_loopback_interfaces:
+  - name: Loopback10
+    address: 10.1.1.1
+    subnet_mask: 255.255.255.0
+  - name: Loopback20
+    address: 10.1.2.1
+    subnet_mask: 255.255.255.0
+routeurconf_serial_interface:
+  name: Serial3/0
+  address: 12.12.12.2
+  subnet_mask: 255.255.255.0
+routeurconf_ospf_router_id: 2.2.2.2

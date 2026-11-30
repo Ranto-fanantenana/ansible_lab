@@ -1,16 +1,6 @@
 ---
-  - name: coniguration des switchs
-    hosts: S1
-    gather_facts: false
-  
- 
-    pre_tasks:
-     - debug:
-          msg: debut de la coniguration
-
-    roles:
-     - switch_conf
-   
-    post_tasks:
-      - debug:
-         msg: fin de la conifguration
+- name: Configure switch VLANs, SVIs, and trunks
+  hosts: S1
+  gather_facts: false
+  roles:
+    - switch_conf

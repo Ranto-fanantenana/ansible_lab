@@ -1,16 +1,16 @@
 ---
- - name: configurations des neuds reseau
-   hosts: S1
-#   remote-user: cisco
-   gather_facts: false 
- 
-   pre_tasks:
-     - debug:
-         msg: debut de la coniguration
+- name: Merge a selected backup into a switch configuration
+  hosts: S1
+  gather_facts: false
+  serial: 1
 
-   roles:
+  vars_prompt:
+    - name: restaure_source_file
+      prompt: Backup filename under backup/generated (for example S1_20260101120000.cfg)
+      private: false
+    - name: restaure_confirmation
+      prompt: Type APPLY to confirm the merge
+      private: false
+
+  roles:
     - restaure
-   
-   post_tasks:
-     - debug:
-         msg: fin de la conifguration

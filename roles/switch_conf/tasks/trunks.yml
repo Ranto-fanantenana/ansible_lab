@@ -1,0 +1,11 @@
+---
+- name: Require switch trunk definitions
+  ansible.builtin.assert:
+    that:
+      - switch_conf_trunk_interfaces is defined and switch_conf_trunk_interfaces | length > 0
+    fail_msg: Define switch_conf_trunk_interfaces for the target switch group.
+
+- name: Configure switch trunk interfaces
+  cisco.ios.ios_l2_interfaces:
+    config: "{{ switch_conf_trunk_interfaces }}"
+    state: merged

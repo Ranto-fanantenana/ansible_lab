@@ -1,0 +1,24 @@
+---
+switch_conf_vlans:
+  - name: USERS
+    vlan_id: 10
+    state: active
+    shutdown: disabled
+  - name: ISOLATED
+    vlan_id: 20
+    state: active
+    shutdown: enabled
+  - name: MANAGEMENT
+    vlan_id: 30
+    state: active
+    shutdown: disabled
+
+switch_conf_trunk_interfaces:
+  - name: Ethernet0/2
+    mode: trunk
+    trunk:
+      allowed_vlans: "10,30"
+  - name: Ethernet0/3
+    mode: trunk
+    trunk:
+      allowed_vlans: "10,30"

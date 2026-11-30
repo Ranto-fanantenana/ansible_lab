@@ -1,5 +1,5 @@
 ---
-- name: Collecter l'état des voisins BGP et MPLS LDP
+- name: Collect BGP and MPLS LDP neighbor state
   cisco.ios.ios_command:
     commands:
       - show ip bgp summary
@@ -7,14 +7,14 @@
   register: bgp_mpls_check_routing_session_status
   changed_when: false
 
-- name: Afficher les sorties BGP et MPLS LDP
+- name: Display BGP and MPLS LDP status
   ansible.builtin.debug:
     msg: |
-      État des voisins BGP :
+      BGP:
       {{ bgp_mpls_check_routing_session_status.stdout[0] }}
 
-      État des voisins MPLS LDP :
+      MPLS LDP:
       {{ bgp_mpls_check_routing_session_status.stdout[1] }}
 
-- name: Valider les états BGP et MPLS LDP
+- name: Validate BGP and MPLS LDP state
   ansible.builtin.import_tasks: validate.yml

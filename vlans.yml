@@ -1,27 +1,9 @@
-- name: creation de vlans
-  hosts: switchs
+---
+- name: Configure VLANs on switches
+  hosts: switch
   gather_facts: false
-
   tasks:
-      - name: creation des vlans
-        ios_config:
-             lines:
-                - "{{ item }}"
-        with_items: "{{ vlans }}"
-      
-      - name: creation des interface vlan
-        ios_config:
-             lines:
-                - interface {{ item }}
-        with_items: "{{ vlans }}"
-      - name: Configure interface settings
-        ios_config:
-             lines:
-                - description test interface
-                - ip address {{ vars[item | replace(' ', '') + 'IP'] }} 255.255.255.0
-                - no shutdown
-             parents: interface {{ item }}
-        with_items: "{{ vlans }}"
-      - name: Save running to startup when modified
-        ios_config:
-             save_when: modified
+    - name: Apply the shared VLAN definitions
+      ansible.builtin.import_role:
+        name: switch_conf
+        tasks_from: vlans.yml

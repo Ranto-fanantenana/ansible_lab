@@ -1,5 +1,14 @@
-machine_name: S1
-ipaddress: 192.168.1.12
-vlan10IP: 192.168.10.12
-vlan20IP: 192.168.20.12
-vlan30IP: 192.168.30.12
+---
+switch_conf_svi_interfaces:
+  - vlan_id: 10
+    address: 192.168.10.12
+    subnet_mask: 255.255.255.0
+    enabled: true
+  - vlan_id: 20
+    address: 192.168.20.12
+    subnet_mask: 255.255.255.0
+    enabled: false
+  - vlan_id: 30
+    address: 192.168.30.12
+    subnet_mask: 255.255.255.0
+    enabled: true

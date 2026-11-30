@@ -1,4 +1,3 @@
----
 name: Cisco deployment
 
 on:
@@ -32,6 +31,7 @@ jobs:
   deploy:
     name: Deploy reviewed Cisco playbook
     if: github.ref == 'refs/heads/main'
+    environment: cisco-lab
     runs-on:
       - self-hosted
       - linux
@@ -73,9 +73,8 @@ jobs:
               "ansible_become_method": "enable",
               "ansible_become_password": os.environ.get("CISCO_ENABLE_PASSWORD", ""),
           }
-          missing = [key for key, value in values.items() if not value]
-          if missing:
-              raise SystemExit("Missing required Cisco environment secrets.")
+          if any(not value for value in values.values()):
+              raise SystemExit("Required Cisco environment secrets are missing.")
 
           path = Path(os.environ["RUNNER_TEMP"]) / "ansible-extra-vars.json"
           path.write_text(json.dumps(values), encoding="utf-8")
@@ -101,11 +100,6 @@ jobs:
             routeurconf.yml:routeur|routeurconf.yml:R1|routeurconf.yml:R2|switchconf.yml:S1) ;;
             *) echo "Target is not compatible with the selected playbook."; exit 2 ;;
           esac
-
-          if [[ ! -f "$PLAYBOOK" ]]; then
-            echo "Playbook does not exist."
-            exit 2
-          fi
 
           ansible-playbook -i host.yml "$PLAYBOOK" --limit "$TARGETS" --syntax-check
 

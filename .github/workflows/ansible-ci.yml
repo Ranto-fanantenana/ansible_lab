@@ -1,4 +1,3 @@
----
 name: Ansible CI
 
 on:
@@ -13,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    name: Lint, syntax and Molecule
+    name: Syntax, lint, and Molecule
     runs-on: ubuntu-latest
     env:
       ANSIBLE_ROLES_PATH: ${{ github.workspace }}/roles
@@ -37,11 +36,31 @@ jobs:
       - name: Install Ansible collections
         run: ansible-galaxy collection install -r requirements.yml
 
-      - name: Check playbook syntax
-        run: ansible-playbook -i host.yml bgp_mpls_status.yml --syntax-check
+      - name: Syntax-check every root playbook
+        shell: bash
+        run: |
+          set -euo pipefail
+          for playbook in \
+            backup.yml \
+            bgp_mpls_status.yml \
+            cfg_base.yml \
+            deviceinfos.yml \
+            ioscommand.yml \
+            restore.yml \
+            routeurconf.yml \
+            switchconf.yml \
+            vlans.yml \
+            workshop.yml
+          do
+            ansible-playbook -i host.yml "$playbook" --syntax-check
+          done
 
-      - name: Lint BGP/MPLS automation
-        run: ansible-lint bgp_mpls_status.yml roles/bgp_mpls_check
+      - name: Lint all playbooks and roles
+        run: >-
+          ansible-lint
+          backup.yml bgp_mpls_status.yml cfg_base.yml deviceinfos.yml
+          ioscommand.yml restore.yml routeurconf.yml switchconf.yml vlans.yml
+          workshop.yml roles
 
-      - name: Test BGP/MPLS state validation with Molecule
+      - name: Test IOS state parsing without network devices
         run: molecule test --scenario-name default

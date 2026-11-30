@@ -1,16 +1,10 @@
 ---
-  - name: Recup infos
-    hosts: S1
-    gather_facts: false
-  
- 
-    pre_tasks:
-     - debug:
-          msg: debut d la coniguration
-
-    roles:
-     - ios_command
-   
-    post_tasks:
-      - debug:
-         msg: fin de la conifguration
+- name: Run read-only IOS show commands on switches
+  hosts: S1
+  gather_facts: false
+  vars:
+    ios_command_commands:
+      - show ip interface brief
+      - show spanning-tree
+  roles:
+    - ios_command

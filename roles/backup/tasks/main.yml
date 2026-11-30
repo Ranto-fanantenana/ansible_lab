@@ -1,53 +1,26 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# tasks file for backup
-- name: Récupération des facts
-  cisco.ios.ios_facts:
-    gather_subset: all
-    
-- name: récuperation de la date courante
-  local_action: command date +%Y-%b-%d
-  register: date
-    
-- name: récuperation de la heure courante
-  local_action: command date +%H:%M
-  register: heure
-  
-  
-- name: Configurable backup path
+- name: Create the protected backup directory on the control node
+  ansible.builtin.file:
+    path: "{{ backup_backup_directory }}"
+    state: directory
+    mode: "0700"
+  delegate_to: localhost
+  run_once: true
+
+- name: Save a backup of the running configuration
   cisco.ios.ios_config:
     backup: true
     backup_options:
-  register: conf_output
+      dir_path: "{{ backup_backup_directory }}"
+      filename: "{{ inventory_hostname }}_{{ '%Y%m%d%H%M%S' | strftime }}.cfg"
+  register: backup_result
 
-- name: visualise conf_output
-  debug:
-    msg: " the backup file is at  {{ conf_output.backup_path }}"
+- name: Restrict the generated backup file permissions
+  ansible.builtin.file:
+    path: "{{ backup_result.backup_path }}"
+    mode: "0600"
+  delegate_to: localhost
 
-- name: setting backup conf_output
-  copy: 
-    src: "{{ conf_output.backup_path }}"
-    dest: "/etc/ansible/gns3/backup/{{ inventory_hostname }}_{{ date.stdout }}_{{ heure.stdout }}.conf"
-
-- name: remove no line command
-  lineinfile:
-    path: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
-    regexp: 'Building configuration*'
-    state: absent
-
-- name: remove no line command
-  lineinfile:
-    path: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
-    regexp: 'Current configuration*'
-    state: absent
-    
-- name: remove no last config line
-  lineinfile:
-    path: "/etc/ansible/gns3/backup/{{ inventory_hostname }}.conf"
-    regexp: '! Last configuration*'
-    state: absent
-    
-- name: sauvegarde reussie
-  debug:
-    msg: "backup faite le {{ date.stdout }} à {{ heure.stdout }}"
-
+- name: Report the backup path without printing configuration contents
+  ansible.builtin.debug:
+    msg: "Configuration backup written to {{ backup_result.backup_path }}"

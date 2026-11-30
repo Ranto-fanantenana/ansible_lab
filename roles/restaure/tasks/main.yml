@@ -1,11 +1,29 @@
-#SPDX-License-Identifier: MIT-0
 ---
-  - name: copy de running conf
-    command: scp -O /etc/ansible/gns3/roles/backup/backup/S1_config.2026-02-04@17:14:46 cisco@S1:SS11.config
-  
-  - name: appliquer la conf telecharge
-    ios_command:
-      commands:
-         - configure replace unix:SS11.config force
-    vars:
-      ansible_command_timeout: 180
+- name: Require an explicit restore confirmation and a simple backup filename
+  ansible.builtin.assert:
+    that:
+      - restaure_confirmation == "APPLY"
+      - restaure_source_file is match('^[A-Za-z0-9_.-]+\\.cfg$')
+    fail_msg: Restore requires confirmation and a filename ending in .cfg.
+
+- name: Check that the selected backup exists on the control node
+  ansible.builtin.stat:
+    path: "{{ playbook_dir }}/backup/generated/{{ restaure_source_file }}"
+  delegate_to: localhost
+  run_once: true
+  register: restaure_source_stat
+
+- name: Refuse to apply a missing backup
+  ansible.builtin.assert:
+    that:
+      - restaure_source_stat.stat.exists
+      - restaure_source_stat.stat.isreg
+    fail_msg: The requested backup file does not exist in backup/generated.
+  run_once: true
+
+- name: Merge the selected backup into the running configuration
+  cisco.ios.ios_config:
+    src: "{{ playbook_dir }}/backup/generated/{{ restaure_source_file }}"
+    replace: line
+    save_when: modified
+  no_log: true

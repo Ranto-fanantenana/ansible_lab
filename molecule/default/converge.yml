@@ -1,10 +1,11 @@
 ---
-- name: Prepare a local-only Molecule target
+- name: Confirm the scenario uses only its local target
   hosts: localhost
   gather_facts: false
 
   tasks:
-    - name: Confirm the scenario does not require Cisco hardware
+    - name: Assert the delegated connection is local
       ansible.builtin.assert:
         that:
           - ansible_connection == "local"
+        fail_msg: Molecule must not connect to a network device.

@@ -1,22 +1,20 @@
+---
 all:
-   vars:
-    ansible_connection: network_cli
-    ansible_network_os: cisco.ios.ios
-     
-switch:
-  hosts:
-    S1:
-      ansible_host: 192.168.1.12
-    S2:
-      ansible_host: 192.168.1.22
-    S4:
-      ansible_host: 192.168.1.44
   vars:
-    env: test
-
-routeur:
-  hosts:
-    R1:
-      ansible_host: 192.168.1.6
-    R2:
-      ansible_host: 192.168.1.7
+    ansible_connection: ansible.netcommon.network_cli
+    ansible_network_os: cisco.ios.ios
+  children:
+    routeur:
+      hosts:
+        R1:
+          ansible_host: 192.168.1.6
+        R2:
+          ansible_host: 192.168.1.7
+    switch:
+      hosts:
+        S1:
+          ansible_host: 192.168.1.12
+        S2:
+          ansible_host: 192.168.1.22
+        S4:
+          ansible_host: 192.168.1.44

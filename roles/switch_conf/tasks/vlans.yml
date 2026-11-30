@@ -1,0 +1,15 @@
+---
+- name: Require VLAN definitions
+  ansible.builtin.assert:
+    that:
+      - switch_conf_vlans is defined and switch_conf_vlans | length > 0
+    fail_msg: Define switch_conf_vlans for the target switch group.
+
+- name: Ensure the declared VLANs exist
+  cisco.ios.ios_vlans:
+    config: "{{ switch_conf_vlans }}"
+    state: merged
+
+- name: Save the running configuration when modified
+  cisco.ios.ios_config:
+    save_when: modified

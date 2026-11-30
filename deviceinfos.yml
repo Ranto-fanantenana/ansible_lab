@@ -1,28 +1,19 @@
 ---
-- name: gather device infos
+- name: Read safe IOS device facts
   hosts: all
-  gather_facts: no  # On désactive la collecte standard (Linux) car elle ne sert à rien ici
+  gather_facts: false
 
   tasks:
-    - name: Get IOS facts
+    - name: Collect minimum IOS facts
       cisco.ios.ios_facts:
-        gather_subset: all  # Cela récupère le modèle, la version, le serial, etc.
+        gather_subset:
+          - min
+      changed_when: false
 
-    - name: Write facts to disk using a template
-      copy:
-        content: |
-          #jinja2: lstrip_blocks: True
-          
-          IOS device info:
-          {% for host in groups['switchs'] %}
-          *********************************************************************
-          Hostname: {{ hostvars[host].ansible_net_hostname | default('N/A') }}
-          Version: {{ hostvars[host].ansible_net_version | default('N/A') }}
-          Model: {{ hostvars[host].ansible_net_model | default('N/A') }}
-          Serial: {{ hostvars[host].ansible_net_serialnum | default('N/A') }}
-          ********************************************************************
-          ********************************************************************
-          
-          {% endfor %}
-        dest: "/etc/ansible/workshop/saves/{{ inventory_hostname }}.infos"
-      run_once: yes
+    - name: Display non-secret device facts
+      ansible.builtin.debug:
+        msg: >-
+          host={{ inventory_hostname }}
+          hostname={{ ansible_net_hostname | default('unknown') }}
+          model={{ ansible_net_model | default('unknown') }}
+          version={{ ansible_net_version | default('unknown') }}

@@ -1,7 +1,6 @@
 ---
-- name: Vérifier les sessions BGP et MPLS
+- name: Check BGP and MPLS LDP state on routers
   hosts: routeur
   gather_facts: false
-
   roles:
     - bgp_mpls_check

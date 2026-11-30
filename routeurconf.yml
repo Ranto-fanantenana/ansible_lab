@@ -1,16 +1,6 @@
 ---
- - name: configurations des neuds reseau
-   hosts: routeur
-#   remote-user: cisco
-   gather_facts: false 
- 
-   pre_tasks:
-     - debug:
-         msg: debut de la coniguration
-
-   roles:
+- name: Configure router loopbacks and OSPF
+  hosts: routeur
+  gather_facts: false
+  roles:
     - routeurconf
-   
-   post_tasks:
-     - debug:
-         msg: fin de la conifguration

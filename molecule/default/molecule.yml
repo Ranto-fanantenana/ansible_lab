@@ -1,18 +1,24 @@
 ---
 dependency:
   name: galaxy
-  options:
-    requirements-file: requirements.yml
+  enabled: false
 
 platforms:
   - name: localhost
     groups:
       - molecule
-    connection_options:
-      ansible_connection: local
 
 provisioner:
   name: ansible
+  connection_options:
+    ansible_connection: local
 
 verifier:
   name: ansible
+
+scenario:
+  test_sequence:
+    - syntax
+    - converge
+    - idempotence
+    - verify

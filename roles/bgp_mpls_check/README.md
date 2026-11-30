@@ -1,18 +1,12 @@
-# Vérification BGP et MPLS
+# BGP and MPLS LDP health check
 
-Le rôle `bgp_mpls_check` est un contrôle en lecture seule pour les routeurs
-Cisco IOS. Il exécute `show ip bgp summary` et `show mpls ldp neighbor`,
-affiche les sorties, puis échoue si un voisin BGP IPv4 n'est pas établi ou
-si aucun voisin MPLS LDP opérationnel n'est détecté.
+This role performs read-only IOS checks. It fails unless at least one IPv4 BGP
+peer is established, no BGP peer is in a non-established state, and an
+operational MPLS LDP neighbor is present.
 
-## Utilisation
+The parsing rules are tested against representative IOS output in the default
+Molecule scenario. CI does not connect to a router.
 
-Lancer le playbook avec un inventaire contenant le groupe `routeur` et des
-identifiants fournis de manière sécurisée :
-
-```powershell
+```shell
 ansible-playbook -i host.yml bgp_mpls_status.yml
 ```
-
-Le contrôleur doit disposer de la collection `cisco.ios` et les routeurs
-doivent prendre en charge les commandes IOS utilisées par le rôle.

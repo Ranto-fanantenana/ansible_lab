@@ -3,46 +3,51 @@
 ## Vérification continue
 
 `.github/workflows/ansible-ci.yml` s'exécute sur les pull requests, les pushes
-vers `main` et à la demande. Elle installe Ansible et la collection `cisco.ios`,
-vérifie la syntaxe du contrôle BGP/MPLS, exécute `ansible-lint`, puis lance
-`molecule test --scenario-name default`.
+vers `main` et à la demande. Il installe Ansible et `cisco.ios`, syntax-check
+tous les playbooks racine, lint les rôles et playbooks, puis lance le scénario
+Molecule par défaut. Les tests de parsing BGP/MPLS utilisent des sorties IOS
+simulées et n'accèdent à aucun équipement.
 
-Le scénario Molecule utilise un hôte local et des sorties IOS simulées. Il
-valide les états BGP établis, BGP `Active`, l'absence de voisins BGP et
-l'absence de voisin LDP opérationnel. Aucun équipement ni identifiant réseau
-n'est requis en CI. Il s'appuie sur le driver `delegated` intégré à Molecule
-(driver par défaut, selon le [guide officiel d'installation](https://docs.ansible.com/projects/molecule/installation/));
-aucun paquet de driver externe n'est nécessaire.
+Le scénario Molecule utilise son driver délégué intégré par défaut : aucune
+section `driver` ni aucun plugin Docker n'est nécessaire.
 
-## Déploiement manuel
+## Déploiement manuel protégé
 
-`.github/workflows/cisco-deploy.yml` ne déploie rien automatiquement après un
-merge. Un opérateur autorisé doit lancer **Cisco deployment** depuis `main`,
-choisir `routeurconf.yml` ou `switchconf.yml`, puis choisir une cible
-compatible : `routeur`, `R1` ou `R2` pour la configuration routeur; `S1` pour
-la configuration switch actuelle.
+`.github/workflows/cisco-deploy.yml` ne peut être lancé que manuellement depuis
+`main`. Le job référence explicitement l'environnement GitHub `cisco-lab`,
+utilise un runner Linux auto-hébergé protégé et n'autorise que
+`routeurconf.yml` ou `switchconf.yml` avec des cibles compatibles.
 
-Préparer dans les paramètres GitHub du dépôt :
+Configurer l'environnement GitHub `cisco-lab` avec les approbateurs requis et
+les secrets `CISCO_USERNAME`, `CISCO_PASSWORD` et
+`CISCO_ENABLE_PASSWORD`. Le runner doit posséder les clés SSH de confiance des
+équipements dans `known_hosts`; le contrôle des clés SSH reste activé.
+Les identifiants sont écrits temporairement avec des permissions restrictives,
+ne sont pas journalisés et sont supprimés après le déploiement.
 
-1. Un environnement `cisco-lab` avec approbateurs requis.
-2. Les secrets d'environnement `CISCO_USERNAME`, `CISCO_PASSWORD` et
-   `CISCO_ENABLE_PASSWORD`.
-3. Un runner Linux auto-hébergé et protégé portant les labels
-   `self-hosted`, `linux` et `cisco-lab`, avec accès réseau au lab et les clés
-   SSH des équipements dans `known_hosts`.
+Les autres playbooks de configuration, dont `cfg_base.yml`, `vlans.yml` et
+`restore.yml`, ne sont volontairement pas autorisés par ce workflow.
 
-Le déploiement utilise `host.yml`, ne journalise pas les identifiants et
-refuse les playbooks ou cibles non autorisés. L'inventaire `hosts` ne doit pas
-être utilisé : il contient des identifiants historiques en clair. Les
-playbooks `cfg_base.yml` et `vlans.yml` ne sont pas autorisés au déploiement
-par ce workflow.
+## Inventaire et secrets
 
-## Développement local
+Utiliser exclusivement `host.yml`, qui contient l'adressage du lab mais aucun
+identifiant. Les secrets locaux doivent être conservés dans un fichier Vault
+ignoré par Git, chiffré avec un mot de passe stocké hors du dépôt. Ne jamais
+réintroduire un inventaire avec credentials, un mot de passe Vault, une
+configuration sauvegardée ou une clé privée dans le dépôt.
 
-```powershell
-python -m pip install -r requirements-dev.txt
+Les sauvegardes locales sont écrites dans `backup/generated/`, dossier ignoré
+par Git. Les sauvegardes peuvent contenir des informations sensibles; les
+protéger et les transférer par un canal contrôlé.
+
+## Exécution locale
+
+Depuis un contrôleur Linux ou WSL :
+
+```shell
+python3 -m pip install -r requirements-dev.txt
 ansible-galaxy collection install -r requirements.yml
 ansible-playbook -i host.yml bgp_mpls_status.yml --syntax-check
-ansible-lint bgp_mpls_status.yml roles/bgp_mpls_check
+ansible-lint
 molecule test --scenario-name default
 ```

@@ -1,0 +1,4 @@
+---
+ios_command_commands:
+  - show ip interface brief
+  - show spanning-tree

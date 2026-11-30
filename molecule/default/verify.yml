@@ -1,5 +1,5 @@
 ---
-- name: Verify BGP and MPLS LDP state validation
+- name: Verify BGP and MPLS LDP output parsing
   hosts: localhost
   gather_facts: false
 

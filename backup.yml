@@ -1,16 +1,6 @@
 ---
- - name: configurations des neuds reseau
-   hosts: switch
-#   remote-user: cisco
-   gather_facts: false 
- 
-   pre_tasks:
-     - debug:
-         msg: debut de la coniguration
-
-   roles:
+- name: Back up switch configurations
+  hosts: switch
+  gather_facts: false
+  roles:
     - backup
-   
-   post_tasks:
-     - debug:
-         msg: fin de la conifguration

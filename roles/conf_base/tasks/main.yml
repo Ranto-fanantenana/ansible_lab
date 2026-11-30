@@ -1,89 +1,52 @@
-#SPDX-License-Identifier: MIT-0
-# tasks file for conf_base
-
 ---
+- name: Set the IOS hostname from inventory
+  cisco.ios.ios_config:
+    lines:
+      - "hostname {{ inventory_hostname }}"
 
-  - name: Configuration du nom des hotes
-    ios_config:
-      lines: hostname {{ inventory_hostname }}
+- name: Configure a standard message-of-the-day banner
+  cisco.ios.ios_banner:
+    banner: motd
+    text: Authorized access only.
+    state: present
 
-#  - name: configure DNS lookup sources
-#    ios_system:
-#      lookup_enabled: yes
+- name: Configure user accounts supplied through Ansible Vault
+  cisco.ios.ios_config:
+    lines:
+      - "username {{ item.name }} privilege {{ item.privilege }} secret {{ item.secret }}"
+  loop: "{{ conf_base_users | default([]) }}"
+  no_log: true
 
-  - name: Configure banner
-    ios_banner:
-      banner: motd
-      text: "ACCESS NON AUTORISE !! Ce routeur est la propriete de CISCO"
-      state: present
-  
-  - name: Configure the login banner
-    ios_banner:
-      banner: login
-      text: |
-        Bannier du login
-        Veuillez vous authentifier
-        SVP
-      state: present
+- name: Configure the enable secret supplied through Ansible Vault
+  cisco.ios.ios_config:
+    lines:
+      - "enable secret {{ conf_base_enable_secret }}"
+  when: conf_base_enable_secret is defined
+  no_log: true
 
-  - name: rajouts des utilisateurs
-    ios_config:
-      lines: 
-      - username admin password admin
-      - username toto privilege 15 password toto 
-      
-  - name: effacement de l-utilisateur toto pour S1
-    ios_config:
-      lines: 
-      - no username toto privilege 15 password toto 
-    when: inventory_hostname == "S1"
+- name: Require an explicit non-empty VTY allowlist when requested
+  ansible.builtin.assert:
+    that:
+      - conf_base_vty_permitted_networks | length > 0
+    fail_msg: Define conf_base_vty_permitted_networks with approved IOS permit statements.
+  when: conf_base_vty_permitted_networks is defined
 
-  - name: mot de passe enbale
-    ios_config:
-      lines: 
-      - enable secret cisco
+- name: Configure the optional management access list
+  cisco.ios.ios_config:
+    lines:
+      - "{{ item }}"
+    parents:
+      - "ip access-list standard {{ conf_base_vty_acl_name }}"
+  loop: "{{ conf_base_vty_permitted_networks | default([]) }}"
 
-  
-  - name: crypter les passwords
-    ios_config:
-      lines: 
-      - service password-encryption
+- name: Apply the optional management access list to VTY lines
+  cisco.ios.ios_config:
+    lines:
+      - "access-class {{ conf_base_vty_acl_name }} in"
+    parents:
+      - line vty 0 4
+  when: conf_base_vty_permitted_networks is defined
 
-#  - name: creer une clef ssh
-#    ios_config:
-#      lines: 
-#      - crypto key generate rsa general-keys modulus 2048
-
-#  - name: configurer ssh version 2
-#    ios_config:
-#      lines: 
-#      - ip ssh version 2
-
-#  - name: limiter les connexions ssh
-#    ios_config:
-#      lines: 
-#      - ip ssh logging events
-#      - ip ssh time-out 60
-#      - ip ssh authentication-retries 3
-
-  - name: Configurer les ACLs
-    ios_config:
-      lines: 
-      - permit tcp 192.168.1.0 0.0.255.255 any log
-      parents: ip access-list extended VTY-ACL
-      match: strict
-      replace: block
-  
-#  - name: reapplication de VTY-ACL sur les ligne 0 4
-#    ios_config:
-#     lines:
-#      - access-class VTY-ACL in
-#      parents: line vty 0 4
-  - name: suavegarde direct pour S2
-    ios_config:
-      lines: do write
-    when: inventory_hostname == "S2"
-    
-  - name: Sauvegarde de la configuration
-    ios_config:
-      save_when: always
+- name: Save the running configuration when modified
+  cisco.ios.ios_config:
+    save_when: modified

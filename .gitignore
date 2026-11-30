@@ -1,0 +1,16 @@
+.ansible/
+.cache/
+.molecule/
+__pycache__/
+*.retry
+/.secret
+/hosts
+/mdp.yml
+/ansible.cfg.initial2
+.vault_pass
+.vault-password-file
+vault.yml
+group_vars/**/vault.yml
+host_vars/**/vault.yml
+backup/generated/
+reports/
