@@ -1,0 +1,10 @@
+---
+- name: Prepare a local-only Molecule target
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Confirm the scenario does not require Cisco hardware
+      ansible.builtin.assert:
+        that:
+          - ansible_connection == "local"

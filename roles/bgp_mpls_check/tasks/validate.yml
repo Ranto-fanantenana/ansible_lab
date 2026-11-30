@@ -1,0 +1,15 @@
+---
+- name: Vérifier les sessions BGP établies
+  ansible.builtin.assert:
+    that:
+      - routing_session_status.stdout[0] is search('(?m)^\\s*[0-9]+(?:\\.[0-9]+){3}\\s+[0-9]+\\s+[0-9]+')
+      - not (routing_session_status.stdout[0] is search('(?m)^\\s*[0-9]+(?:\\.[0-9]+){3}\\s+[0-9]+\\s+[0-9]+.*\\s+[^0-9\\s].*$'))
+    success_msg: "Les voisins BGP IPv4 sont établis."
+    fail_msg: "Aucun voisin BGP IPv4 établi ou au moins un voisin BGP n'est dans un état autre qu'établi."
+
+- name: Vérifier les sessions MPLS LDP opérationnelles
+  ansible.builtin.assert:
+    that:
+      - routing_session_status.stdout[1] is search('(?im)^\\s*State:\\s*Oper\\s*$')
+    success_msg: "Au moins un voisin MPLS LDP est opérationnel."
+    fail_msg: "Aucun voisin MPLS LDP opérationnel n'a été détecté."

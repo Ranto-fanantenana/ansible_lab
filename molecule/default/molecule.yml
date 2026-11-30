@@ -1,0 +1,20 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+
+driver:
+  name: delegated
+
+platforms:
+  - name: localhost
+    groups:
+      - molecule
+    ansible_connection: local
+
+provisioner:
+  name: ansible
+
+verifier:
+  name: ansible

@@ -1,0 +1,47 @@
+---
+name: Ansible CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint, syntax and Molecule
+    runs-on: ubuntu-latest
+    env:
+      ANSIBLE_ROLES_PATH: ${{ github.workspace }}/roles
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Ansible test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: Check playbook syntax
+        run: ansible-playbook -i host.yml bgp_mpls_status.yml --syntax-check
+
+      - name: Lint BGP/MPLS automation
+        run: ansible-lint bgp_mpls_status.yml roles/bgp_mpls_check
+
+      - name: Test BGP/MPLS state validation with Molecule
+        run: molecule test --scenario-name default

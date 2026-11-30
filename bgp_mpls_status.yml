@@ -1,0 +1,7 @@
+---
+- name: Vérifier les sessions BGP et MPLS
+  hosts: routeur
+  gather_facts: false
+
+  roles:
+    - bgp_mpls_check

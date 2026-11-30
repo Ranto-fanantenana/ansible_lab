@@ -1,8 +1,7 @@
 all:
    vars:
     ansible_connection: network_cli
-    ansible_network_os: ios
-    ansible_ssh_extra_args: '-o StrictHostKeyChecking=no'
+    ansible_network_os: cisco.ios.ios
      
 switch:
   hosts:

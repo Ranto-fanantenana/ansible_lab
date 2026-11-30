@@ -1,0 +1,94 @@
+---
+- name: Verify BGP and MPLS LDP state validation
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    bgp_established_output: |
+      BGP router identifier 10.0.0.1, local AS number 65001
+      Neighbor        V    AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd
+      10.0.0.2        4 65002     100     100      1   0    0 00:01:23        3
+    bgp_active_output: |
+      Neighbor        V    AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd
+      10.0.0.2        4 65002       0       0      0   0    0 never          Active
+    bgp_no_peers_output: |
+      BGP router identifier 10.0.0.1, local AS number 65001
+      Neighbor        V    AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down State/PfxRcd
+    ldp_operational_output: |
+      Peer LDP Ident: 10.0.0.2:0; Local LDP Ident 10.0.0.1:0
+       State: Oper
+    ldp_no_neighbors_output: No LDP Neighbors
+
+  tasks:
+    - name: Accept established BGP and operational LDP sessions
+      ansible.builtin.include_role:
+        name: bgp_mpls_check
+        tasks_from: validate.yml
+      vars:
+        routing_session_status:
+          stdout:
+            - "{{ bgp_established_output }}"
+            - "{{ ldp_operational_output }}"
+
+    - name: Reject a BGP peer in Active state
+      block:
+        - name: Validate the non-established BGP state
+          ansible.builtin.include_role:
+            name: bgp_mpls_check
+            tasks_from: validate.yml
+          vars:
+            routing_session_status:
+              stdout:
+                - "{{ bgp_active_output }}"
+                - "{{ ldp_operational_output }}"
+
+        - name: Fail if Active BGP state was accepted
+          ansible.builtin.fail:
+            msg: The BGP validator accepted a peer in Active state.
+      rescue:
+        - name: Confirm the BGP assertion rejected the Active peer
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == "Vérifier les sessions BGP établies"
+
+    - name: Reject a BGP summary with no peers
+      block:
+        - name: Validate the empty BGP peer list
+          ansible.builtin.include_role:
+            name: bgp_mpls_check
+            tasks_from: validate.yml
+          vars:
+            routing_session_status:
+              stdout:
+                - "{{ bgp_no_peers_output }}"
+                - "{{ ldp_operational_output }}"
+
+        - name: Fail if an empty BGP peer list was accepted
+          ansible.builtin.fail:
+            msg: The BGP validator accepted a summary with no peers.
+      rescue:
+        - name: Confirm the BGP assertion rejected the empty peer list
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == "Vérifier les sessions BGP établies"
+
+    - name: Reject MPLS LDP output without an operational neighbor
+      block:
+        - name: Validate the missing LDP neighbor
+          ansible.builtin.include_role:
+            name: bgp_mpls_check
+            tasks_from: validate.yml
+          vars:
+            routing_session_status:
+              stdout:
+                - "{{ bgp_established_output }}"
+                - "{{ ldp_no_neighbors_output }}"
+
+        - name: Fail if missing LDP neighbors were accepted
+          ansible.builtin.fail:
+            msg: The MPLS validator accepted output without an operational neighbor.
+      rescue:
+        - name: Confirm the MPLS assertion rejected missing neighbors
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == "Vérifier les sessions MPLS LDP opérationnelles"
