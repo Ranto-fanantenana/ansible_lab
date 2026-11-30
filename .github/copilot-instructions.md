@@ -13,6 +13,19 @@ switches and routers.
   inventory group.
 - Put reusable work in roles under `roles/`; keep playbooks at the repository
   root and document their invocation.
+- Follow Ansible's official variable-naming rules: use lowercase letters,
+  numbers, and underscores; start names with a letter or underscore; prefer
+  descriptive `snake_case`; and avoid reserved names. Prefix variables owned
+  by a role with that role's name and an underscore. For this repository's
+  `bgp_mpls_check` role, use the `bgp_mpls_check_` prefix, including for
+  registered results and variables passed through `include_role` or
+  `import_role`.
+- Before suppressing an `ansible-lint` violation, consult the official
+  [var-naming rule documentation](https://docs.ansible.com/projects/lint/rules/var-naming/).
+  Prefer correcting the name; if an exception is necessary, use a narrow
+  `# noqa: var-naming[no-role-prefix]` on the affected task with a reason.
+  Never disable the rule globally or use a blanket suppression.
+- Preserve existing variable names unless all references are updated together.
 - Use `host.yml` as the secret-free inventory. The legacy `hosts` inventory
   contains credentials and must not be used by automation or copied into new
   files. Rotate any credentials that have been exposed.

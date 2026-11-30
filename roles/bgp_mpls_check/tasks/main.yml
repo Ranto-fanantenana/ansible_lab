@@ -4,17 +4,17 @@
     commands:
       - show ip bgp summary
       - show mpls ldp neighbor
-  register: routing_session_status
+  register: bgp_mpls_check_routing_session_status
   changed_when: false
 
 - name: Afficher les sorties BGP et MPLS LDP
   ansible.builtin.debug:
     msg: |
       État des voisins BGP :
-      {{ routing_session_status.stdout[0] }}
+      {{ bgp_mpls_check_routing_session_status.stdout[0] }}
 
       État des voisins MPLS LDP :
-      {{ routing_session_status.stdout[1] }}
+      {{ bgp_mpls_check_routing_session_status.stdout[1] }}
 
 - name: Valider les états BGP et MPLS LDP
   ansible.builtin.import_tasks: validate.yml

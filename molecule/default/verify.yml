@@ -25,7 +25,7 @@
         name: bgp_mpls_check
         tasks_from: validate.yml
       vars:
-        routing_session_status:
+        bgp_mpls_check_routing_session_status:
           stdout:
             - "{{ bgp_established_output }}"
             - "{{ ldp_operational_output }}"
@@ -37,7 +37,7 @@
             name: bgp_mpls_check
             tasks_from: validate.yml
           vars:
-            routing_session_status:
+            bgp_mpls_check_routing_session_status:
               stdout:
                 - "{{ bgp_active_output }}"
                 - "{{ ldp_operational_output }}"
@@ -58,7 +58,7 @@
             name: bgp_mpls_check
             tasks_from: validate.yml
           vars:
-            routing_session_status:
+            bgp_mpls_check_routing_session_status:
               stdout:
                 - "{{ bgp_no_peers_output }}"
                 - "{{ ldp_operational_output }}"
@@ -79,7 +79,7 @@
             name: bgp_mpls_check
             tasks_from: validate.yml
           vars:
-            routing_session_status:
+            bgp_mpls_check_routing_session_status:
               stdout:
                 - "{{ bgp_established_output }}"
                 - "{{ ldp_no_neighbors_output }}"
