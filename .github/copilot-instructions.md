@@ -36,6 +36,11 @@ switches and routers.
 ## Required validation and deployment safety
 
 - Declare collection dependencies in `requirements.yml`.
+- Molecule's built-in delegated driver is the default, as described in the
+  [official installation guide](https://docs.ansible.com/projects/molecule/installation/):
+  omit the `driver` section when using it. Do not install `molecule-plugins`
+  just for delegated; add only the plugin package required by any explicitly
+  selected alternative driver.
 - Run `ansible-playbook --syntax-check`, `ansible-lint`, and the applicable
   Molecule scenario for changes to Ansible automation.
 - Unit-test network-state parsing with representative IOS output; CI must not

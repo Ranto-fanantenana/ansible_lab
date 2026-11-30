@@ -4,9 +4,6 @@ dependency:
   options:
     requirements-file: requirements.yml
 
-driver:
-  name: delegated
-
 platforms:
   - name: localhost
     groups:

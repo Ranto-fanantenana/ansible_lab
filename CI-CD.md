@@ -10,7 +10,9 @@ vérifie la syntaxe du contrôle BGP/MPLS, exécute `ansible-lint`, puis lance
 Le scénario Molecule utilise un hôte local et des sorties IOS simulées. Il
 valide les états BGP établis, BGP `Active`, l'absence de voisins BGP et
 l'absence de voisin LDP opérationnel. Aucun équipement ni identifiant réseau
-n'est requis en CI.
+n'est requis en CI. Il s'appuie sur le driver `delegated` intégré à Molecule
+(driver par défaut, selon le [guide officiel d'installation](https://docs.ansible.com/projects/molecule/installation/));
+aucun paquet de driver externe n'est nécessaire.
 
 ## Déploiement manuel
 
