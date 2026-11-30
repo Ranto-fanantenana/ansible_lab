@@ -6,7 +6,7 @@
  
     pre_tasks:
      - debug:
-          msg: debut de la coniguration
+          msg: debut d la coniguration
 
     roles:
      - ios_command

@@ -8,7 +8,8 @@ platforms:
   - name: localhost
     groups:
       - molecule
-    ansible_connection: local
+    connection_options:
+      ansible_connection: local
 
 provisioner:
   name: ansible
